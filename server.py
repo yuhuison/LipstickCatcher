@@ -40,6 +40,7 @@ def upload():
     if request.method == 'POST':
         f = request.files['file']
         basepath = os.path.dirname(__file__)  # 当前文件所在路径
+        os.makedirs(os.path.join(basepath, 'static', 'images'), exist_ok=True)  # 上传目录不存在时自动创建，否则 f.save 抛 FileNotFoundError
         upload_path = os.path.join(basepath, 'static/images', secure_filename(f.filename))
         f.save(upload_path)
         # 使用Opencv转换一下图片格式和名称
@@ -68,8 +69,7 @@ def upload():
 @app.route('/getLip',methods=['POST','GET'])
 def getLipstickByImage():
     if request.method == 'POST':
-        formImagePath=r'static\images\\'
-        formImagePath=formImagePath+request.form['path']
+        formImagePath=os.path.join('static', 'images', request.form['path'])  # 跨平台路径拼接（Windows 下结果与原写法一致）
         myface=face.iface(formImagePath)
         if(myface.hasFace() and myface.findLips()):
             lipspath=myface.getAndCutLipsRECT()
